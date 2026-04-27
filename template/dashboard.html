@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="header-section">
+    <div class="profile-icon">
+        {{ account.name|make_list|first|upper }}
+    </div>
+    <div>
+        <div class="welcome-text">WELCOME BACK</div>
+        <div class="user-name">{{ account.name }}</div>
+    </div>
+</div>
+
+<div class="balance-card">
+    <div class="card-label">TOTAL BALANCE</div>
+    <div class="balance-amount">
+        $<span id="animated-balance" data-target="{{ account.balance|floatformat:2 }}">0.00</span> <i class="fas fa-eye-slash" style="font-size: 1rem; opacity: 0.6; margin-left: 0.5rem; background: rgba(0,0,0,0.1); padding: 5px; border-radius: 50%;"></i>
+    </div>
+    <div class="balance-subtitle">Available · USD Checking</div>
+    
+    <div class="card-footer">
+        <div>
+            <div class="card-label">CARD NUMBER</div>
+            <div class="card-number">
+                {{ account.account_number|slice:":4" }} &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; {{ account.account_number|slice:"-4:" }}
+            </div>
+        </div>
+        <div class="card-brand">
+            <i class="far fa-credit-card"></i> NOVA
+        </div>
+    </div>
+</div>
+
+<div class="section-header">
+    <div class="section-title">Quick Actions</div>
+    <div class="section-link muted">Tap to continue</div>
+</div>
+
+<div class="actions-grid">
+    <a href="{% url 'withdraw' %}" class="action-btn active">
+        <i class="fas fa-arrow-down"></i>
+        <span>Withdraw</span>
+    </a>
+    <a href="{% url 'deposit' %}" class="action-btn">
+        <i class="fas fa-arrow-up"></i>
+        <span>Deposit</span>
+    </a>
+    <a href="{% url 'change_pin' %}" class="action-btn">
+        <i class="fas fa-key"></i>
+        <span>Change PIN</span>
+    </a>
+    <a href="#" class="action-btn">
+        <i class="fas fa-paper-plane"></i>
+        <span>Transfer</span>
+    </a>
+    <a href="{% url 'logout' %}" class="action-btn">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Logout</span>
+    </a>
+</div>
+
+<div class="activity-card" style="margin-bottom: 2rem;">
+    <div class="section-header">
+        <div>
+            <div class="section-title">Quick Cash</div>
+            <div class="welcome-text">Withdraw a preset amount</div>
+        </div>
+        <span class="fee-free-badge">FEE-FREE</span>
+    </div>
+    
+    <div class="quick-cash-grid">
+        <form method="POST" action="{% url 'withdraw' %}">{% csrf_token %}<input type="hidden" name="amount" value="20"><button type="submit" class="quick-cash-btn">$20</button></form>
+        <form method="POST" action="{% url 'withdraw' %}">{% csrf_token %}<input type="hidden" name="amount" value="40"><button type="submit" class="quick-cash-btn">$40</button></form>
+        <form method="POST" action="{% url 'withdraw' %}">{% csrf_token %}<input type="hidden" name="amount" value="60"><button type="submit" class="quick-cash-btn">$60</button></form>
+        <form method="POST" action="{% url 'withdraw' %}">{% csrf_token %}<input type="hidden" name="amount" value="100"><button type="submit" class="quick-cash-btn">$100</button></form>
+        <form method="POST" action="{% url 'withdraw' %}">{% csrf_token %}<input type="hidden" name="amount" value="200"><button type="submit" class="quick-cash-btn">$200</button></form>
+        <form method="POST" action="{% url 'withdraw' %}">{% csrf_token %}<input type="hidden" name="amount" value="500"><button type="submit" class="quick-cash-btn">$500</button></form>
+    </div>
+    
+    <a href="{% url 'withdraw' %}" style="text-decoration: none;">
+        <button class="custom-amount-btn">Custom amount &rarr;</button>
+    </a>
+</div>
+
+<div class="activity-card" style="margin-bottom: 2rem;">
+    <div class="section-header">
+        <div class="section-title">Recent Activity</div>
+        <a href="#" class="section-link">View all &nearr;</a>
+    </div>
+    <div class="welcome-text" style="margin-bottom: 1.5rem;">Last {{ transactions|length }} transactions</div>
+    
+    <div class="activity-list">
+        {% for t in transactions %}
+        <div class="activity-item">
+            <div class="activity-info">
+                {% if t.transaction_type == 'Deposit' %}
+                <div class="activity-icon deposit">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <div>
+                    <div class="activity-title">Deposit</div>
+                    <div class="activity-meta">{{ t.timestamp|date:"M d, H:i" }} &bull; Income</div>
+                </div>
+                {% else %}
+                <div class="activity-icon">
+                    <i class="fas fa-shopping-bag"></i>
+                </div>
+                <div>
+                    <div class="activity-title">Withdrawal</div>
+                    <div class="activity-meta">{{ t.timestamp|date:"M d, H:i" }} &bull; Debit</div>
+                </div>
+                {% endif %}
+            </div>
+            <div class="activity-amount {% if t.transaction_type == 'Deposit' %}amount-positive{% endif %}">
+                {% if t.transaction_type == 'Deposit' %}+{% else %}-{% endif %}${{ t.amount|floatformat:2 }}
+            </div>
+        </div>
+        {% empty %}
+        <div style="text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+            No recent activity.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="support-card">
+    <div class="welcome-text">NEED HELP?</div>
+    <div class="support-title">24/7 Live Support</div>
+    <div class="support-text">Our agents are standing by to assist with any transaction or account question.</div>
+    <button class="btn"><i class="fas fa-phone-alt"></i> Call an Agent</button>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const balanceElement = document.getElementById('animated-balance');
+    if (!balanceElement) return;
+    
+    const targetBalance = parseFloat(balanceElement.getAttribute('data-target'));
+    const duration = 1500; // 1.5 seconds animation
+    const frameRate = 16; // roughly 60fps
+    const totalFrames = duration / frameRate;
+    let currentFrame = 0;
+
+    const counter = setInterval(() => {
+        currentFrame++;
+        const progress = currentFrame / totalFrames;
+        
+        // easeOutQuart effect for smooth slow down
+        const easeOut = 1 - Math.pow(1 - progress, 4);
+        
+        const currentBalance = targetBalance * easeOut;
+        
+        balanceElement.innerText = currentBalance.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        if (currentFrame >= totalFrames) {
+            clearInterval(counter);
+            balanceElement.innerText = targetBalance.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+    }, frameRate);
+});
+</script>
+
+{% endblock %}

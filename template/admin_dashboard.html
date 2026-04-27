@@ -1,0 +1,55 @@
+{% extends 'admin_base.html' %}
+
+{% block admin_content %}
+<div class="admin-header">
+    <div>
+        <h2>Transactions Overview</h2>
+        <p class="subtitle" style="text-align: left; margin: 0;">View recent activity across all accounts</p>
+    </div>
+    
+    <form method="GET" action="{% url 'admin_dashboard' %}" style="display: flex; gap: 0.5rem;">
+        <select name="filter" class="form-control" style="padding: 0.5rem; width: auto;" onchange="this.form.submit()">
+            <option value="today" {% if current_filter == 'today' %}selected{% endif %}>Today</option>
+            <option value="last_month" {% if current_filter == 'last_month' %}selected{% endif %}>Last 30 Days</option>
+            <option value="all" {% if current_filter == 'all' %}selected{% endif %}>All Time</option>
+        </select>
+    </form>
+</div>
+
+<div class="activity-card" style="max-width: 1000px;">
+    <div style="overflow-x: auto;">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>User</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transactions %}
+                <tr>
+                    <td style="color: var(--text-muted);">{{ t.timestamp|date:"M d, Y H:i" }}</td>
+                    <td>{{ t.account.name }} <br><small style="color: var(--text-muted);">{{ t.account.account_number }}</small></td>
+                    <td>
+                        {% if t.transaction_type == 'Deposit' %}
+                            <span class="status-badge status-active">Deposit</span>
+                        {% else %}
+                            <span class="status-badge status-closed">Withdrawal</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-weight: bold;" class="{% if t.transaction_type == 'Deposit' %}amount-positive{% endif %}">
+                        {% if t.transaction_type == 'Deposit' %}+{% else %}-{% endif %}${{ t.amount|floatformat:2 }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 2rem;">No transactions found for this period.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'admin_base.html' %}
+
+{% block admin_content %}
+<div class="admin-header">
+    <div>
+        <h2>Add New Account</h2>
+        <p class="subtitle" style="text-align: left; margin: 0;">Register a new ATM user</p>
+    </div>
+</div>
+
+<div class="activity-card" style="max-width: 600px;">
+    <form method="POST" action="{% url 'admin_add_account' %}">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="username">Username (For Login)</label>
+            <input type="text" id="username" name="username" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label for="account_number">Account Number</label>
+            <input type="text" id="account_number" name="account_number" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label for="name">Cardholder Name</label>
+            <input type="text" id="name" name="name" class="form-control" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="pin">4-Digit PIN</label>
+                <input type="password" id="pin" name="pin" class="form-control" required maxlength="4">
+            </div>
+            <div class="form-group">
+                <label for="balance">Initial Balance ($)</label>
+                <input type="number" step="0.01" min="0" id="balance" name="balance" class="form-control" value="0.00" required>
+            </div>
+        </div>
+        <button type="submit" class="btn"><i class="fas fa-plus"></i> Create Account</button>
+    </form>
+</div>
+{% endblock %}
